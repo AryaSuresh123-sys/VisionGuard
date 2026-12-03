@@ -1,0 +1,31 @@
+# Core Web Framework
+Flask==3.0.0
+Flask-CORS==4.0.0
+Werkzeug==3.0.1
+
+# Database
+mysql-connector-python==8.2.0
+PyMySQL==1.1.0
+SQLAlchemy==2.0.23
+
+# Computer Vision & AI
+ultralytics==8.3.0
+opencv-python==4.8.1.78
+opencv-contrib-python==4.8.1.78
+numpy==1.26.2
+Pillow==10.1.0
+
+# Video Processing
+moviepy==1.0.3
+imageio==2.33.0
+imageio-ffmpeg==0.4.9
+
+# Utilities
+python-dotenv==1.0.0
+datetime==5.3
+requests==2.31.0
+
+# Additional Dependencies
+scipy==1.11.4
+matplotlib==3.8.2
+pandas==2.1.3

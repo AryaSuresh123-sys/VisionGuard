@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traffic Violation Detection System - Indian Roads</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-traffic-light"></i>
+            <span>Traffic Violation Detection</span>
+        </div>
+        <div class="nav-menu">
+            <a href="#" class="nav-link active" data-section="live">
+                <i class="fas fa-video"></i>
+                <span>Live Detection</span>
+            </a>
+            <a href="#" class="nav-link" data-section="upload">
+                <i class="fas fa-upload"></i>
+                <span>Upload</span>
+            </a>
+            <a href="#" class="nav-link" data-section="reports">
+                <i class="fas fa-chart-bar"></i>
+                <span>Reports</span>
+            </a>
+        </div>
+        <div class="nav-status">
+            <span class="status-indicator"></span>
+            <span class="status-text">System Ready</span>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="main-content">
+        <!-- Live Detection Section -->
+        <section id="live-section" class="content-section active">
+            <div class="section-header">
+                <h1><i class="fas fa-video"></i> Live Helmet Detection</h1>
+                <p>Real-time helmet compliance detection for two-wheeler riders</p>
+            </div>
+            
+            <div class="live-container">
+                <div class="camera-view">
+                    <div class="camera-header">
+                        <h3><i class="fas fa-camera"></i> Camera Feed</h3>
+                        <div class="camera-controls">
+                            <button id="startCamera" class="btn btn-primary">
+                                <i class="fas fa-play"></i> Start Camera
+                            </button>
+                            <button id="stopCamera" class="btn btn-danger" disabled>
+                                <i class="fas fa-stop"></i> Stop
+                            </button>
+                        </div>
+                    </div>
+                    <div class="camera-display">
+                        <video id="videoFeed" autoplay playsinline></video>
+                        <canvas id="detectionCanvas"></canvas>
+                        <div class="camera-overlay" id="cameraOverlay">
+                            <i class="fas fa-video-slash"></i>
+                            <p>Click "Start Camera" to begin live detection</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="detection-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <i class="fas fa-helmet-safety"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h4>Helmet Detected</h4>
+                            <span id="helmetCount" class="stat-value">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon red">
+                            <i class="fas fa-user-injured"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h4>No Helmet</h4>
+                            <span id="noHelmetCount" class="stat-value">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i class="fas fa-motorcycle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h4>Vehicles Detected</h4>
+                            <span id="vehicleCount" class="stat-value">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon purple">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h4>Processing Time</h4>
+                            <span id="processingTime" class="stat-value">0ms</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="detection-log">
+                    <h3><i class="fas fa-list"></i> Detection Log</h3>
+                    <div id="detectionLog" class="log-container">
+                        <p class="log-empty">No detections yet. Start the camera to begin.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Upload Section -->
+        <section id="upload-section" class="content-section">
+            <div class="section-header">
+                <h1><i class="fas fa-upload"></i> Upload for Analysis</h1>
+                <p>Detect traffic violations from images and videos</p>
+            </div>
+            
+            <div class="upload-container">
+                <div class="upload-tabs">
+                    <button class="tab-btn active" data-tab="image">
+                        <i class="fas fa-image"></i> Image Upload
+                    </button>
+                    <button class="tab-btn" data-tab="video">
+                        <i class="fas fa-film"></i> Video Upload
+                    </button>
+                </div>
+                
+                <div class="upload-content">
+                    <!-- Image Upload -->
+                    <div id="image-upload" class="upload-tab-content active">
+                        <div class="upload-zone" id="imageDropZone">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <h3>Drag & Drop Image</h3>
+                            <p>or click to browse</p>
+                            <input type="file" id="imageInput" accept="image/*" hidden>
+                            <small>Supported: JPG, PNG, JPEG, BMP, WEBP (Max 100MB)</small>
+                        </div>
+                        <div class="upload-preview" id="imagePreview"></div>
+                        <button class="btn btn-primary btn-large" id="processImage" disabled>
+                            <i class="fas fa-search"></i> Analyze Image
+                        </button>
+                    </div>
+                    
+                    <!-- Video Upload -->
+                    <div id="video-upload" class="upload-tab-content">
+                        <div class="upload-zone" id="videoDropZone">
+                            <i class="fas fa-film"></i>
+                            <h3>Drag & Drop Video</h3>
+                            <p>or click to browse</p>
+                            <input type="file" id="videoInput" accept="video/*" hidden>
+                            <small>Supported: MP4, AVI, MOV, MKV, WMV (Max 100MB)</small>
+                        </div>
+                        <div class="upload-preview" id="videoPreview"></div>
+                        <button class="btn btn-primary btn-large" id="processVideo" disabled>
+                            <i class="fas fa-search"></i> Analyze Video
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Processing Status -->
+                <div class="processing-status" id="processingStatus" style="display: none;">
+                    <div class="spinner"></div>
+                    <p id="statusText">Processing...</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+                
+                <!-- Results -->
+                <div class="upload-results" id="uploadResults" style="display: none;">
+                    <h3><i class="fas fa-clipboard-list"></i> Detection Results</h3>
+                    <div class="results-summary" id="resultsSummary"></div>
+                    <div class="results-table-container">
+                        <table class="results-table" id="resultsTable">
+                            <thead>
+                                <tr>
+                                    <th>Violation ID</th>
+                                    <th>Number Plate</th>
+                                    <th>Violation Type</th>
+                                    <th>Confidence</th>
+                                    <th>Penalty</th>
+                                </tr>
+                            </thead>
+                            <tbody id="resultsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports-section" class="content-section">
+            <div class="section-header">
+                <h1><i class="fas fa-chart-bar"></i> Violation Reports</h1>
+                <p>View and manage detected violations</p>
+            </div>
+            
+            <div class="reports-container">
+                <!-- Statistics Cards -->
+                <div class="stats-grid">
+                    <div class="stats-card">
+                        <h4>Total Violations</h4>
+                        <span id="totalViolations" class="stats-number">0</span>
+                    </div>
+                    <div class="stats-card">
+                        <h4>No Helmet</h4>
+                        <span id="noHelmetViolations" class="stats-number">0</span>
+                    </div>
+                    <div class="stats-card">
+                        <h4>Triple Riding</h4>
+                        <span id="tripleRidingViolations" class="stats-number">0</span>
+                    </div>
+                    <div class="stats-card">
+                        <h4>Red Light</h4>
+                        <span id="redLightViolations" class="stats-number">0</span>
+                    </div>
+                </div>
+                
+                <!-- Filters -->
+                <div class="reports-filters">
+                    <div class="filter-group">
+                        <label>Violation Type</label>
+                        <select id="filterViolationType">
+                            <option value="">All Types</option>
+                            <option value="Not Wearing Helmet">No Helmet</option>
+                            <option value="Triple Riding">Triple Riding</option>
+                            <option value="Jumping Red Light">Red Light Jump</option>
+                            <option value="Driving on Footpath">Footpath Driving</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Number Plate</label>
+                        <input type="text" id="filterPlate" placeholder="Search plate...">
+                    </div>
+                    <div class="filter-group">
+                        <label>Date From</label>
+                        <input type="date" id="filterDateFrom">
+                    </div>
+                    <div class="filter-group">
+                        <label>Date To</label>
+                        <input type="date" id="filterDateTo">
+                    </div>
+                    <button class="btn btn-primary" id="applyFilters">
+                        <i class="fas fa-filter"></i> Apply Filters
+                    </button>
+                    <button class="btn btn-secondary" id="clearFilters">
+                        <i class="fas fa-times"></i> Clear
+                    </button>
+                    <button class="btn btn-success" id="exportCSV">
+                        <i class="fas fa-download"></i> Export CSV
+                    </button>
+                </div>
+                
+                <!-- Reports Table -->
+                <div class="reports-table-container">
+                    <table class="reports-table">
+                        <thead>
+                            <tr>
+                                <th>Violation ID</th>
+                                <th>Number Plate</th>
+                                <th>Violation Type</th>
+                                <th>Confidence</th>
+                                <th>Penalty</th>
+                                <th>Detection Date</th>
+                                <th>Evidence</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportsBody">
+                            <tr>
+                                <td colspan="8" class="no-data">Loading violations...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination -->
+                <div class="pagination" id="pagination">
+                    <button class="page-btn" id="prevPage" disabled>
+                        <i class="fas fa-chevron-left"></i> Previous
+                    </button>
+                    <span id="pageInfo">Page 1 of 1</span>
+                    <button class="page-btn" id="nextPage" disabled>
+                        Next <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Violation Detail Modal -->
+    <div class="modal" id="violationModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-exclamation-triangle"></i> Violation Details</h3>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Content loaded dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="closeModalBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/live.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+</body>
+</html>
